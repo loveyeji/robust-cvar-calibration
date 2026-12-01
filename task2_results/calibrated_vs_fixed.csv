@@ -1,0 +1,5 @@
+scheme,coverage,mean_true_cvar,mean_certificate,mean_conservatism
+calibrated (eq. 9),1.0,0.0386,0.04629,0.00769
+fixed eta2=0.01,1.0,0.03862,0.04658,0.00796
+fixed eta2=0.1,1.0,0.03858,0.04741,0.00882
+fixed eta2=1,1.0,0.03858,0.04757,0.00898

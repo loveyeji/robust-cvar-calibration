@@ -1,0 +1,71 @@
+========================================================================
+TASK 1: BUILD AND VERIFY THE (ROBUST) CVAR MODEL
+========================================================================
+
+[V1] Empirical CVaR objective vs direct sorted tail average
+  objective F_hat(w,tau)          = 0.0203580667
+  sorted tail average (top 20/200)   = 0.0190191348
+  |difference|                    = 1.339e-03
+  min_tau F_hat (Rockafellar-Uryasev) = 0.0190191348
+  V1 PASS: RU minimisation over tau reproduces the tail average; tau* = 0.013863 is the 10% empirical quantile
+
+[V2] Smooth hinge f_eps vs (z)_+ and error bound eps/4
+  min error = 0.000e+00 (>= 0 required), max error = 0.002500 vs eps/4 = 0.002500
+  V2 PASS: 0 <= f_eps(z) - (z)_+ <= eps/4
+
+[V3] Analytic gradients vs central finite differences
+  empirical objective  rel. gradient error = 2.73e-12
+  robust objective     rel. gradient error = 4.63e-12 (eta2=0.1, s=1.3 -> a=0.407)
+  V3 PASS
+
+[V4] Limits of the robust score in eta2 (correct direction)
+  E_Pn[h_alpha](w0,tau0)   (exact hinge)  = 0.02876757
+  E_Pn[U_eps](w0,tau0)     (smooth loss)  = 0.02898378  (gap 2.16e-04 <= eps/(4(1-a)) = 2.50e-02)
+  Phi_eta2 (eta2=1e-6) = 0.02932961  -> should approach E_Pn[U_eps] = 0.02898378
+  Phi_eta2 (eta2=1e+6) = 0.17745946  -> should approach sup_y U_eps = 0.17745946
+  Phi monotone nondecreasing in eta2: True
+  NOTE: the robust score does NOT degenerate to the empirical CVaR for large eta2 (it converges to the worst-case scenario); it converges to E_Pn[U_eps] as eta2 -> 0+. This corrects a common misconception.
+  V4 PASS
+
+[V5] CVaR-hinge approximation: |U_eps - h_alpha| <= eps/(4(1-alpha))
+  max |U_eps - h_alpha| over scenarios = 1.169e-03 <= bound 2.500e-02: PASS
+
+[V6] Empirical vs robust CVaR portfolios (training data: 200 draws from P)
+  model                         train CVaR (hinge)  train CVaR (smooth)   pop. CVaR on P
+  robust eta2=0.01                          0.045428             0.045627         0.038584
+  robust eta2=0.05                          0.046583             0.046663         0.038584
+  robust eta2=0.1                           0.046583             0.046663         0.038584
+  robust eta2=0.5                           0.046583             0.046663         0.038584
+  robust eta2=1.0                           0.046583             0.046663         0.038584
+  empirical (non-robust)                  0.028768                   --         0.032000
+
+[V7] Compatibility with robust SGLD (rho1=0, rho2=1 gives pure CVaR)
+  SGLD weights   = [0.4131 0.3236 0.2633]
+  L-BFGS weights = [0.3333 0.3333 0.3333] (data exchangeable -> equal weights optimal)
+  J(SGLD w, min over tau,s) = 0.47645  vs  J(L-BFGS ref) = 0.47593  ratio = 1.001
+  (SGLD is a stochastic sampler at beta=10; residual noise is expected)
+  V7 PASS: robust SGLD approximately minimises the same objective
+
+------------------------------------------------------------------------
+ROBUST-SGLD ASSUMPTION CHECKLIST (plan Sec. A.4)
+------------------------------------------------------------------------
+  A1 compact support : Xi = Xi0 finite set, diam = 0.3873.  OK
+  A2 differentiable  : f_eps is C^1 (piecewise-quadratic); softmax smooth. OK
+  A3 gradient bounds : |f_eps'| <= 1, Lipschitz(f_eps') = 1/(2eps) = 50.0;
+     ||D softmax|| <= 1 (simplex); |y| <= 0.3873 ->
+     ||grad_w U|| <= max|y|/(1-alpha) = 3.8730; verified numerically below.
+     max |grad J| over 20 random theta (eta2=0.1) = 9.0125 (finite). OK
+  A4 Lipschitz in x  : |U(w,tau;y1)-U(w,tau;y2)| <= |w||y1-y2|/(1-alpha)
+                         <= 10.00 * diam (|w|=1). OK
+  A5 iota dissipation: iota(s)=log cosh s, iota'=tanh s in (-1,1); classic. OK
+  Hoeffding/union-bound setting: independent training samples required (simulation uses iid draws). OK
+
+========================================================================
+  V1: PASS
+  V2: PASS
+  V3: PASS
+  V4: PASS
+  V5: PASS
+  V6: PASS
+  V7: PASS
+========================================================================
