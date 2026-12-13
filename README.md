@@ -62,7 +62,7 @@ $$
 VaR（风险价值）只回答"亏钱超过某个线的概率是多少"，CVaR 进一步回答"**一旦进入最坏的 10%，平均会亏多少**"。它有一个等价的"最小化"写法（Rockafellar–Uryasev 公式，论文式 1）：
 
 $$
-\mathrm{CVaR}_{\alpha}(L) = \min_{\tau} \; \mathrm{E}\left[ \tau + \frac{(L - \tau)_+}{1-\alpha} \right], \qquad (z)_+ = \max(z, 0).
+\mathrm{CVaR}_{\alpha}(L) = \min_{\tau} \; \mathrm{E}\Big[ \tau + \frac{(L - \tau)_+}{1-\alpha} \Big], \qquad (z)_+ = \max(z, 0).
 $$
 
 > **文字版（逐符号）**：τ 是"亏损门槛"（也就是 VaR）；(L − τ)₊ 表示"超过门槛的亏损，没超过就算 0"；1/(1−α) 是把尾部放大成"平均"的系数（α = 0.9 时放大 10 倍）；对所有门槛 τ 取最小，相当于让门槛自动落在 90% 分位数上，最终得到**最坏 10% 损失的平均**。图 1 里橙线是 VaR（门槛），红虚线是 CVaR（尾部平均）；分散投资让红虚线大幅左移——这就是组合分散化的价值。
@@ -70,7 +70,7 @@ $$
 经验（empirical）版本把期望换成训练样本的平均（论文式 2）：
 
 $$
-\widehat{F}_{\alpha,n}(w, \tau) = \tau + \frac{1}{n(1-\alpha)} \sum_{i=1}^{n} \left(-w^{\top} R_i - \tau\right)_+ .
+\widehat{F}_{\alpha,n}(w, \tau) = \tau + \frac{1}{n(1-\alpha)} \sum_{i=1}^{n} \Big(-w^{\top} R_i - \tau\Big)_+ .
 $$
 
 > **文字版**：我们不知道真实分布，只能用过去 n 周的数据近似平均损失。对 (w, τ) 一起最小化，就得到"经验最小-CVaR 组合"。Task 1 的 V1 验证了：这个公式算出的最小值，与"把损失排序、取最差 10% 求平均"完全一致（误差小于 1e-6）。
@@ -92,7 +92,7 @@ $$
 > **文字版**：离门槛很远的地方（z < −ε 没亏损；z > ε 亏损明显）完全不变；只有在门槛附近宽度为 2ε 的小区间里，用一条光滑的抛物线把尖角接起来。代价是引入最多 ε/4 = 0.0025 的小误差（V2 验证过）。平滑后的损失记为 U_ε，它**永远不小于真实损失**——这一点是 Task 2 证书成立的关键：
 
 $$
-U_{\varepsilon}(w, \tau; r) = \tau + \frac{f_{\varepsilon}\left(-w^{\top} r - \tau\right)}{1-\alpha} .
+U_{\varepsilon}(w, \tau; r) = \tau + \frac{f_{\varepsilon}\Big(-w^{\top} r - \tau\Big)}{1-\alpha} .
 $$
 
 **图 2：平滑 hinge 的函数值与导数**（区间外与原函数重合，区间内导数从 0 平滑变到 1）
@@ -114,7 +114,7 @@ $$
 只用 n 个样本估计出的分布 P̂ 可能严重失真（尤其没见过危机）。鲁棒方法不说"我相信 P̂"，而是说"**在 P̂ 附近的一堆可能分布里，按最坏情况做打算**"（论文式 5）：
 
 $$
-\Phi_{\eta_2}(h; \widehat{P}) = \sup_{\mu} \left\{ \mathrm{E}_{\mu}[h] - \frac{d_c(\widehat{P}, \mu)^2}{2\eta_2} \right\}.
+\Phi_{\eta_2}(h; \widehat{P}) = \sup_{\mu} \Big\{ \mathrm{E}_{\mu}[h] - \frac{d_c(\widehat{P}, \mu)^2}{2\eta_2} \Big\}.
 $$
 
 > **文字版**：μ 是"假想的真实分布"；第一项是这个假想分布下的损失；第二项惩罚它离经验分布的距离——离得越远罚得越重，惩罚力度由 η2 控制。sup 表示在所有假想分布里挑损失最大的，也就是做最坏打算。**η2 小 = 惩罚重 = 只允许小偏离（接近经验 CVaR）；η2 大 = 惩罚轻 = 考虑更极端的分布（更保守）**。注意一个常被搞错的方向：η2 趋于无穷时，收敛到的是**最坏场景损失**，而不是经验 CVaR（V4 验证过）。
@@ -128,7 +128,7 @@ $$
 直接用式 (5) 很难优化，论文的对偶定理把它改写成可以算梯度的形式（论文式 6）：
 
 $$
-\Phi_{\eta_2}(U_{\varepsilon}; \widehat{P}) = \inf_{a \ge 0} \left\{ \frac{1}{n} \sum_{i=1}^{n} \sup_{y \in \Xi} \left[ U_{\varepsilon}(w, \tau; y) - a \, c(R_i, y) \right] + \frac{\eta_2 a^2}{2} \right\}.
+\Phi_{\eta_2}(U_{\varepsilon}; \widehat{P}) = \inf_{a \ge 0} \Big\{ \frac{1}{n} \sum_{i=1}^{n} \sup_{y \in \Xi} \Big[ U_{\varepsilon}(w, \tau; y) - a \, c(R_i, y) \Big] + \frac{\eta_2 a^2}{2} \Big\}.
 $$
 
 > **文字版**：不用真的遍历所有假想分布。引入一个"运费单价" a ≥ 0：假想分布想把样本 Rᵢ 搬到远处的场景 y，就按距离 c(Rᵢ, y) 收费。对每个样本，在所有场景 y 里找"损失减去运费"最大的那个（最坏场景）；对所有样本平均后，再对单价 a 取最优。末尾的 η2·a²/2 是防止 a 无限大的二次项。a 必须非负，所以代码里用 a = log(cosh s) 把任意实数 s 映射成非负数（其导数 tanh s 永远在 −1 到 1 之间，V6 验证过）。
@@ -138,7 +138,7 @@ $$
 最终最小化（论文式 7）：
 
 $$
-J_{\eta_2}(v, \tau, s) = \Phi_{\eta_2}(U_{\varepsilon}; \widehat{P}) + \frac{\eta_1}{2}\left(\|v\|^2 + \tau^2\right), \qquad \eta_1 = 0.01 .
+J_{\eta_2}(v, \tau, s) = \Phi_{\eta_2}(U_{\varepsilon}; \widehat{P}) + \frac{\eta_1}{2}\Big(\|v\|^2 + \tau^2\Big), \qquad \eta_1 = 0.01 .
 $$
 
 > **文字版**：第一项是"最坏情况下的损失"（鲁棒得分 Φ）；第二项是很轻的 L2 正则，防止 v、τ 跑飞导致数值不稳定。η1 在整个 Task 2 中固定不变。用 L-BFGS-B（确定性梯度优化器）求 v、τ、s 的最优值，得到组合 (w, τ)。
@@ -172,7 +172,7 @@ $$
 对任意一个固定的场景集合 A（比如"所有亏钱的周"），P̂(A) 是 n 个独立伯努利变量的平均。Hoeffding 不等式说：
 
 $$
-\mathrm{P}\left( |\widehat{P}(A) - P(A)| > t \right) \le 2 e^{-2 n t^2}.
+\mathrm{P}\Big( |\widehat{P}(A) - P(A)| > t \Big) \le 2 e^{-2 n t^2}.
 $$
 
 > **文字版**：样本越多，经验频率和真实概率的偏差超过 t 的概率越小，按 exp(−2nt²) 的速度衰减。
@@ -180,7 +180,7 @@ $$
 但我们要同时对所有可能的集合 A 控制偏差，共 2^K 个子集，用并集界（把出错概率全部加起来）：
 
 $$
-\mathrm{P}\left( \mathrm{TV}(\widehat{P}, P) > t \right) \le 2^{K+1} e^{-2 n t^2},
+\mathrm{P}\Big( \mathrm{TV}(\widehat{P}, P) > t \Big) \le 2^{K+1} e^{-2 n t^2},
 $$
 
 > **文字版**：TV（全变差距离）就是"所有事件里，经验概率与真实概率的最大差"，也等于"需要搬运的概率质量总和"。系数 2^(K+1) 是可能事件的个数（略保守）。
@@ -188,9 +188,9 @@ $$
 解出阈值，再把 TV 换成最优传输距离：搬运的总质量是 TV，每单位质量最多花 C₀ = 场景间最大代价，所以（论文式 5–6）：
 
 $$
-r_n(\gamma) = C_0 \min\left\{ 1, \sqrt{\frac{(K+1)\log 2 + \log(1/\gamma)}{2n}} \right\},
+r_n(\gamma) = C_0 \min\Big\{ 1, \sqrt{\frac{(K+1)\log 2 + \log(1/\gamma)}{2n}} \Big\},
 \qquad
-\mathrm{P}\left( d_c(\widehat{P}, P) \le r_n(\gamma) \right) \ge 1 - \gamma .
+\mathrm{P}\Big( d_c(\widehat{P}, P) \le r_n(\gamma) \Big) \ge 1 - \gamma .
 $$
 
 > **文字版**：至少有 1 − γ（比如 95%）的概率，经验分布和真实分布的传输距离不超过 r_n。样本量 n 越大界越紧；场景数 K 越多界越松（简单界的固有局限）；场景越极端（C₀ 大）界越松。
@@ -222,7 +222,7 @@ $$
 1.2 节说过 U_ε ≥ 真实 CVaR 损失，所以 CVaR ≤ E_P[U_ε]。把它代入证书（取 h = U_ε），得到本项目最核心的结果（论文式 8）：
 
 $$
-\mathrm{CVaR}_{\alpha, P}\left(L(w, R)\right) \le \Phi_{\eta_2}\left(U_{\varepsilon}(w, \tau; \cdot); \widehat{P}\right) + \frac{r_n(\gamma)^2}{2\eta_2}.
+\mathrm{CVaR}_{\alpha, P}\Big(L(w, R)\Big) \le \Phi_{\eta_2}\Big(U_{\varepsilon}(w, \tau; \cdot); \widehat{P}\Big) + \frac{r_n(\gamma)^2}{2\eta_2}.
 $$
 
 > **文字版**：真实分布下，这个组合"最坏 10% 的平均亏损"，大概率（至少 1 − γ）不会超过右边这个**完全由训练数据算出来**的数。这就是"风险证书"。
@@ -381,3 +381,351 @@ A：告诉我改了什么，我会在 `C:\Users\liuke\CodeBuddy\robust-cvar-cali
 | `Robust_SGLD_Reproduction.ipynb` | 论文复现 notebook |
 | `results.pkl` | 原论文回测结果（复现图表用） |
 | `test_equivalence.py` / `test_csv_path.py` | 等价性与 CSV 路径端到端测试 |
+
+
+---
+
+# English Version (Full Translation)
+
+> This repository does two things: **(1)** reproduce the numerical experiments of Neufeld et al. (2024), *Robust SGLD Algorithm for Solving Non-Convex Distributionally Robust Optimisation Problems* — rolling-window Mean-CVaR portfolio backtests (their Figure 1 and Table 3); **(2)** complete Tasks 1 and 2 of an MPhil research project: build and validate a robust CVaR model, and answer how to select the penalty parameter eta2 automatically from finite training data so that the resulting portfolio carries a statistically justified upper bound on its population CVaR.
+>
+> This README assumes no background in financial mathematics: every concept is explained intuitively, every formula is accompanied by a plain-language translation, and every section is illustrated.
+
+## Contents
+
+- [0. Five-minute summary](#0-five-minute-summary)
+- [1. Core concepts, explained with pictures](#1-core-concepts-explained-with-pictures)
+- [2. Task 1: model validation (V1-V7)](#2-task-1-model-validation-v1-v7)
+- [3. Task 2: finite-sample calibration of eta2](#3-task-2-finite-sample-calibration-of-eta2)
+- [4. Paper reproduction results](#4-paper-reproduction-results)
+- [5. Running the code and using your own data](#5-running-the-code-and-using-your-own-data)
+- [6. FAQ](#6-faq)
+- [7. File map](#7-file-map)
+
+**Notation**: L = portfolio loss, w = portfolio weights, R = asset returns, tau = loss threshold, alpha = 0.9 (confidence level), epsilon = 0.01 (smoothing), eta1 = regularisation (fixed 0.01), eta2 = robustness penalty (calibrated), P = true distribution, P-hat = empirical distribution, Xi = scenario set.
+
+## 0. Five-minute summary
+
+| Question | Answer | Where to look |
+|---|---|---|
+| Reproduce the paper? | Yes - Table 3 terminal values match exactly | `portfolio_values_reproduced.png`, notebook |
+| Is the model verified? | Yes - all 7 checks pass, gradient error ~1e-12 | `task1_results/task1_report.txt` |
+| Is the risk certificate valid? | Yes - 100% coverage across ~1300 runs (target 90-99%) | `task2_results/summary_all_settings.csv` |
+| Is calibration better than fixed eta2? | Same portfolio quality, tighter certificate (0.00769 vs 0.0080-0.0090) | Section 3.5 below |
+| Does eta2 adapt to the data? | Yes - heavier tails shift the modal choice from 0.005 to 0.02 | `task2_results/viz_selection_heatmap.png` |
+
+**Figure 1: what CVaR means - diversified portfolios (right) have much thinner tails than concentrated ones (left)**
+
+![CVaR intuition](docs/figures/01_cvar_concept.png)
+
+## 1. Core concepts, explained with pictures
+
+### 1.1 Portfolio loss and CVaR: the average loss in the worst 10%
+
+Invest fractions w = (w_1, ..., w_d) into d assets (each w_i >= 0, summing to 1). If returns over a week are R, the portfolio **loss** is
+
+$$
+L(w, R) = -w^{\top} R .
+$$
+
+> **Plain words**: a negative return is money lost. If you hold 60% in A and 40% in B, A drops 5% and B rises 2%, the portfolio return is 0.6 x (-0.05) + 0.4 x 0.02 = -0.022, i.e. a loss of 2.2%.
+
+VaR only says "with 90% probability the loss stays below some line". CVaR answers "**given that we are in the worst 10%, what is the average loss?**". Its Rockafellar-Uryasev form (paper eq. 1):
+
+$$
+\mathrm{CVaR}_{\alpha}(L) = \min_{\tau} \; \mathrm{E}\Big[ \tau + \frac{(L - \tau)_+}{1-\alpha} \Big], \qquad (z)_+ = \max(z, 0).
+$$
+
+> **Plain words, symbol by symbol**: tau is a loss threshold (this is VaR); (L - tau)_+ is the loss exceeding the threshold (zero otherwise); 1/(1-alpha) rescales the tail into an average (alpha = 0.9 scales by 10); minimising over tau places the threshold at the 90% quantile automatically, yielding the **average of the worst 10% losses**. In Figure 1 the orange line is VaR (the threshold) and the red dashed line is CVaR (the tail average); diversification moves the red line far to the left.
+
+The empirical version replaces the expectation with the sample average (paper eq. 2):
+
+$$
+\widehat{F}_{\alpha,n}(w, \tau) = \tau + \frac{1}{n(1-\alpha)} \sum_{i=1}^{n} \Big(-w^{\top} R_i - \tau\Big)_+ .
+$$
+
+> **Plain words**: we do not know the true distribution, so we approximate with n historical weeks. Minimising over (w, tau) gives the empirical minimum-CVaR portfolio. Task 1 check V1 verifies this equals the sorted tail average to numerical precision (< 1e-6).
+
+### 1.2 Why we smooth the kink: the smoothed hinge
+
+The raw (z)_+ has a kink at z = 0 (not differentiable), and SGLD walks by gradients - at a kink there is no direction. We smooth it with a piecewise-quadratic function (paper eq. 3):
+
+$$
+f_{\varepsilon}(z) =
+\begin{cases}
+0, & z < -\varepsilon \\
+\dfrac{(z+\varepsilon)^2}{4\varepsilon}, & -\varepsilon \le z \le \varepsilon \\
+z, & z > \varepsilon
+\end{cases}
+\qquad \varepsilon = 0.01 .
+$$
+
+> **Plain words**: far from the threshold nothing changes; only within a 2-epsilon window around zero a smooth parabola joins the pieces. The price is at most epsilon/4 = 0.0025 extra (verified in V2). The smoothed loss U_epsilon **never under-estimates the true loss** - this property underpins the Task 2 certificate:
+
+$$
+U_{\varepsilon}(w, \tau; r) = \tau + \frac{f_{\varepsilon}\Big(-w^{\top} r - \tau\Big)}{1-\alpha} .
+$$
+
+**Figure 2: values and derivatives of the smoothed hinge** (identical outside the window; derivative rises smoothly from 0 to 1)
+
+![smoothed hinge](docs/figures/02_smooth_hinge.png)
+
+### 1.3 softmax: legal weights for free
+
+Long-only fully-invested portfolios require w_i >= 0 and sum = 1. softmax maps any unconstrained vector v to legal weights (paper eq. 4):
+
+$$
+w_i(v) = \frac{e^{v_i}}{\sum_{j=1}^{d} e^{v_j}} .
+$$
+
+> **Plain words**: v can be anything; the exponential guarantees positivity and dividing by the sum guarantees the total is 1. Gradient algorithms can now run unconstrained. Larger v_i means a larger position in asset i.
+
+### 1.4 Robust optimisation: distrusting the empirical distribution
+
+n samples give only an approximation P-hat of the truth (especially if no crisis was observed). Robust optimisation instead says: "**among all distributions near P-hat, prepare for the worst one**" (paper eq. 5):
+
+$$
+\Phi_{\eta_2}(h; \widehat{P}) = \sup_{\mu} \Big\{ \mathrm{E}_{\mu}[h] - \frac{d_c(\widehat{P}, \mu)^2}{2\eta_2} \Big\}.
+$$
+
+> **Plain words**: mu is a hypothetical true distribution; the first term is the loss under it; the second penalises distance from the empirical distribution, with strength controlled by eta2. sup picks the worst hypothetical. **Small eta2 = strong penalty = close to empirical CVaR; large eta2 = weak penalty = more conservative**. Note the often-misquoted direction: as eta2 grows the score converges to the **worst-scenario loss**, not back to empirical CVaR (verified in V4).
+
+The distance is the optimal transport (Wasserstein) distance d_c with cost c(x, y) = |x - y|^2: moving one unit of probability mass from scenario x to y costs c(x, y). Figure 3 draws the two distributions as circles/squares sized by probability mass.
+
+**Figure 3: the intuition of optimal transport - only move the surplus mass**
+
+![transport intuition](docs/figures/03_transport_concept.png)
+
+Optimising (5) directly is hard; the paper's duality theorem rewrites it in a gradient-friendly form (paper eq. 6):
+
+$$
+\Phi_{\eta_2}(U_{\varepsilon}; \widehat{P}) = \inf_{a \ge 0} \Big\{ \frac{1}{n} \sum_{i=1}^{n} \sup_{y \in \Xi} \Big[ U_{\varepsilon}(w, \tau; y) - a \, c(R_i, y) \Big] + \frac{\eta_2 a^2}{2} \Big\}.
+$$
+
+> **Plain words**: no need to visit every hypothetical distribution. Introduce a "freight rate" a >= 0: moving sample R_i to a distant scenario y is charged c(R_i, y). For each sample, find the worst scenario net of freight; average over samples; then optimise the rate a. The final eta2 a^2 / 2 keeps a finite. Since a must be non-negative, the code maps any real s to a = log(cosh s) (its derivative tanh s stays in (-1, 1), checked in V6).
+
+### 1.5 The full objective
+
+We minimise (paper eq. 7):
+
+$$
+J_{\eta_2}(v, \tau, s) = \Phi_{\eta_2}(U_{\varepsilon}; \widehat{P}) + \frac{\eta_1}{2}\Big(\|v\|^2 + \tau^2\Big), \qquad \eta_1 = 0.01 .
+$$
+
+> **Plain words**: the first term is the worst-case loss (the robust score Phi); the second is a light L2 regulariser for numerical stability. eta1 stays fixed throughout Task 2. L-BFGS-B (a deterministic gradient optimiser) solves for v, tau, s, giving the portfolio (w, tau).
+
+**Key reminder**: J is **not** the certificate quantity Phi! J = Phi + regularisation, about 0.00072 higher in practice. Task 2 always recomputes Phi exactly (see Section 3.4).
+
+## 2. Task 1: model validation (V1-V7)
+
+| Check | One-line description | Result |
+|---|---|---|
+| V1 | RU formula vs sorted tail average | identical (< 1e-6) |
+| V2 | smoothed-hinge error <= epsilon/4 = 0.0025 | PASS |
+| V3 | analytic gradients vs finite differences | relative error ~1e-12 |
+| V4 | eta2 -> 0+ gives empirical expectation; eta2 -> inf gives worst scenario; Phi non-decreasing | PASS |
+| V5 | error of U_epsilon vs true hinge loss <= epsilon/(4(1-alpha)) = 0.025 | PASS |
+| V6 | empirical vs robust portfolios, in-sample and population CVaR | PASS |
+| V7 | paper's Robust SGLD (rho1=0, rho2=1) optimises the same objective | objective ratio ~1.001, PASS |
+
+Full output and two validation figures are in `task1_results/`.
+
+## 3. Task 2: finite-sample calibration of eta2
+
+### 3.1 Step 1: quantify how far the empirical distribution can be from the truth
+
+For any fixed scenario set A, P-hat(A) is an average of n independent Bernoulli indicators. Hoeffding's inequality:
+
+$$
+\mathrm{P}\Big( |\widehat{P}(A) - P(A)| > t \Big) \le 2 e^{-2 n t^2}.
+$$
+
+> **Plain words**: the more samples, the smaller the deviation, decaying like exp(-2 n t^2).
+
+A union bound over all 2^K subsets gives the total-variation (TV) concentration:
+
+$$
+\mathrm{P}\Big( \mathrm{TV}(\widehat{P}, P) > t \Big) \le 2^{K+1} e^{-2 n t^2},
+$$
+
+> **Plain words**: TV is the largest gap between empirical and true probabilities over all events, and equals the total probability mass that would need to move. The factor 2^(K+1) counts the events (slightly conservative).
+
+Solving for the threshold and converting TV to transport distance (move only the mismatched mass, at most C_0 per unit), we get (paper eqs. 5-6):
+
+$$
+r_n(\gamma) = C_0 \min\Big\{ 1, \sqrt{\frac{(K+1)\log 2 + \log(1/\gamma)}{2n}} \Big\},
+\quad
+\mathrm{P}\Big( d_c(\widehat{P}, P) \le r_n(\gamma) \Big) \ge 1 - \gamma .
+$$
+
+> **Plain words**: with probability at least 1 - gamma (e.g. 95%), the transport distance between the empirical and true distributions is at most r_n. Larger n tightens it; more scenarios K loosen it (a deliberately simple bound); more extreme scenarios (bigger C_0) loosen it.
+
+### 3.2 Step 2: build a population-risk certificate
+
+The robust score (5) takes a supremum over ALL hypothetical distributions, so plugging in mu = P gives a deterministic inequality. On the concentration event, replace d_c by r_n and rearrange (paper eq. 7):
+
+$$
+\mathrm{E}_P[h] \le \Phi_{\eta_2}(h; \widehat{P}) + \frac{r_n(\gamma)^2}{2\eta_2}.
+$$
+
+> **Plain words**: the true expected risk is at most "the robust score computed from the training data" + "a compensation fee for finite-sample error". The fee shrinks as n grows.
+
+**Figure 4: one term rises, the other falls (schematic, fixed portfolio and threshold)**
+
+![certificate trade-off](docs/figures/04_certificate_tradeoff.png)
+
+> **Plain words**: Phi increases in eta2 (a weaker penalty admits worse hypothetical distributions); the compensation decreases in eta2. Their sum is typically U-shaped. **Caveat**: the U-shape and an interior minimiser are not guaranteed in general - when the portfolio is re-optimised for each candidate, B(eta2) can be flat or non-monotone. Hence Step 4 uses a finite grid search rather than solving a continuous 1-D problem.
+
+### 3.3 Step 3: specialise the certificate to CVaR
+
+Since U_epsilon >= the true CVaR hinge loss, CVaR <= E_P[U_epsilon]. Substituting h = U_epsilon into the certificate yields the central result (paper eq. 8):
+
+$$
+\mathrm{CVaR}_{\alpha, P}\Big(L(w, R)\Big) \le \Phi_{\eta_2}\Big(U_{\varepsilon}(w, \tau; \cdot); \widehat{P}\Big) + \frac{r_n(\gamma)^2}{2\eta_2}.
+$$
+
+> **Plain words**: with probability at least 1 - gamma, the portfolio's true worst-10% average loss does not exceed a number computed entirely from the training data. That number is the **risk certificate**.
+
+**Simultaneous validity**: the concentration event depends only on sampling - not on w, tau or eta2. So the inequality holds simultaneously for all portfolios, all thresholds and all candidate penalties - picking the minimum over a grid does not destroy the guarantee, and **no extra union bound is needed**.
+
+### 3.4 Step 4: finite-grid calibration of eta2
+
+**Figure 5: the calibration workflow**
+
+![calibration workflow](docs/figures/05_calibration_flow.png)
+
+Procedure (paper eq. 9):
+
+1. Prespecify (before seeing data) the grid H = {0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0};
+2. For each candidate eta2-j: solve (7) with L-BFGS-B to get portfolio (w-j, tau-j);
+3. Compute the **exact** robust score Phi-j at that portfolio (inner sup over the finite scenario set is exact; outer infimum over the dual variable a via a Brent 1-D minimisation);
+4. Certificate B-j = Phi-j + r_n^2 / (2 eta2-j);
+5. Select the eta2 with the smallest B; output the portfolio and its certificate.
+
+> **Numerical integrity warning**: never use the solver's returned value res.fun as Phi - it equals J = Phi + regularisation, about 0.00072 higher in practice. The code always separates "solve the portfolio" (L-BFGS-B) from "compute the certificate" (independent exact dual evaluation, `robust_score_exact` in `cvar_calib/core.py`), with training samples drawn from the scenario grid.
+
+### 3.5 Simulation validation: does the certificate actually work?
+
+**Setup**: 3 assets, 5 discrete scenarios (probabilities 0.25 / 0.25 / 0.20 / 0.20 / 0.10, the last one a stress scenario). Training samples are drawn i.i.d.; the true distribution is known to the experimenter but **never used** by the calibration algorithm. Baseline n = 100, gamma = 0.05, 200 repetitions; sensitivity runs use 100 each. Metrics: coverage (fraction of runs where the certificate >= true CVaR), conservatism (certificate minus true CVaR), and the modal selected eta2.
+
+**Figure 6: certificates vs true CVaR (200 runs)**
+
+![certificate coverage](docs/figures/06_certificate_coverage.png)
+
+> Left: each dot is one run's "margin" (certificate minus true CVaR) - all above zero; right: the margin distribution, mean 0.0077. The certificate is **valid and not overly loose**.
+
+**Main results**:
+
+| Setting | Coverage (target) | Avg. certificate | Avg. conservatism | Modal eta2 |
+|---|---|---|---|---|
+| Baseline (n=100, gamma=0.05) | **100% (95%)** | 0.04629 | 0.00769 | 0.005 |
+| Tail severity x2.5 | 100% (95%) | 0.09872 | 0.00685 | **0.02** |
+| Rare stress (2%, -10%) | 100% (95%) | 0.09767 | 0.07872 | 0.01 |
+| n = 50 -> 500 | all 100% (95%) | 0.04651 -> 0.04613 | 0.00790 -> 0.00754 | 0.005 |
+| gamma = 0.10 -> 0.01 | 100% (90%->99%) | 0.04630 -> 0.04636 | 0.00770 -> 0.00776 | 0.005 |
+
+**Calibrated vs fixed eta2**:
+
+| Scheme | True CVaR | Avg. certificate | Conservatism |
+|---|---|---|---|
+| **Calibrated (automatic)** | 0.03860 | **0.04629** | **0.00769** |
+| Fixed eta2 = 0.01 | 0.03862 | 0.04658 | 0.00796 |
+| Fixed eta2 = 0.1 | 0.03858 | 0.04741 | 0.00882 |
+| Fixed eta2 = 1.0 | 0.03858 | 0.04757 | 0.00898 |
+
+> **How to read**: all four schemes achieve the same portfolio risk (0.0386), but the calibrated certificate is the tightest - **the same portfolio, a more credible upper bound**. When tails become heavier the modal eta2 jumps from 0.005 to 0.02: the scenario spread C_0 grows, the statistical correction matters more, and the calibration automatically relaxes the penalty. Under rare stress the conservatism rises to 0.0787: the extreme event is almost never seen in 100 samples, so a finite-sample bound must widen - the inherent price of finite samples, not a flaw of the method.
+
+**Figure 7: heatmap of selected eta2** (heavier tails shift mass to the right)
+
+![eta2 selection heatmap](task2_results/viz_selection_heatmap.png)
+
+## 4. Paper reproduction results
+
+Using the original code's saved `results.pkl`, Figure 1 and Table 3 are reproduced exactly:
+
+| Model | Terminal value |
+|---|---|
+| SGLD | 21,389.07 |
+| Robust SGLD eta2=0.01 | 17,267.83 |
+| Robust SGLD eta2=0.05 | 13,379.95 |
+| Robust SGLD eta2=0.075 | 30,100.18 |
+| Robust SGLD eta2=0.1 | 22,267.14 |
+| Robust SGLD eta2=0.5 | 26,900.63 |
+| Robust SGLD eta2=1.0 | 16,290.16 |
+
+**Figure 8: reproduced paper Figure 1**
+
+![reproduced Figure 1](portfolio_values_reproduced.png)
+
+On synthetic data our generalised module reproduces the original notebook code **bit-for-bit** (`test_equivalence.py`; weight/value difference = 0).
+
+## 5. Running the code and using your own data
+
+```bash
+pip install -r requirements.txt
+
+python task1_verify.py                         # Task 1 validation (~2 min)
+python task2_simulation.py                     # Task 2 simulations (~8 min)
+python visualize_results.py                    # 4 result charts from the CSVs
+python make_concept_figures.py                 # regenerate the 6 concept figures
+jupyter lab Robust_SGLD_Reproduction.ipynb     # paper reproduction notebook
+```
+
+If you prefer not to run anything: all result figures and CSVs are in `task1_results/`, `task2_results/`, `docs/figures/`.
+
+**Use your own price data** (the number of assets adapts automatically):
+
+```python
+from robust_sgld import RollingWindowBacktester, load_yfinance, load_csv
+
+close_df = load_yfinance(["QQQ", "TLT", "GLD"], start="2018-01-01", end="2022-01-01")
+# or: close_df = load_csv("my_prices.csv")  # first column dates, one column per asset
+
+bt = RollingWindowBacktester(
+    close_df,
+    n_train=52, n_test=26,   # 52-week training, 26-week test windows
+    V0=10000,                # initial capital
+    xi_range=(-0.5, 0.5),    # return support
+    ell=2, j=4,              # grid resolution; reduce j for many assets
+    algo_params=dict(n_iter=1000, step=0.01, beta=10, delta=0.1, p=2, eta1=0.1),
+    seed=5,
+)
+w_s, pv_s = bt.backtest_sgld(rho1=1.0, rho2=1.0)          # classical SGLD
+w_r, pv_r = bt.backtest_robust_sgld(eta2=0.1, n_jobs=-1)   # Robust SGLD (parallel)
+```
+
+## 6. FAQ
+
+**Q1: why synthetic data for the main experiments?**
+A: Verifying "does the certificate truly cover the true risk" requires knowing the true distribution; for real financial data it is unknown, so real data is only used for paper reproduction and backtests.
+
+**Q2: yfinance fails?**
+A: The local IP was rate-limited. The notebook offers a CSV fallback (load_csv), already tested; retry later or switch networks.
+
+**Q3: Robust SGLD is slow?**
+A: Cost per step ~ (grid points after truncating 2^-j grid to [-0.5, 0.5])^assets. The paper's scale (5 assets, j=4) is ~1.4M points; a full re-run takes hours. Reduce j and use n_jobs=-1 for many assets; use results.pkl to reproduce figures directly.
+
+**Q4: why eta1 = 0.01 in Task 2 while the paper uses 0.1?**
+A: On the pure-CVaR loss scale, eta1 = 0.1 dominates the objective and pins weights near equal weights, destroying the discrimination of the eta2 calibration. Task 2 fixes eta1 = 0.01 (see the report).
+
+**Q5: why not use the solver value for the certificate?**
+A: res.fun = Phi + regularisation (~ Phi + 0.00072), and the optimiser does not guarantee exact convergence every time. The certificate must recompute Phi exactly (finite sup + Brent inf over a).
+
+**Q6: why is coverage 100% rather than exactly 95%?**
+A: 95% is a theoretical **floor** (the guarantee is "at least 95%"); the Hoeffding + union bound is conservative, so empirical coverage exceeds the floor - valid but slightly loose.
+
+## 7. File map
+
+| File / directory | Purpose |
+|---|---|
+| `docs/figures/*.png` | the 6 concept figures in this README (generated by make_concept_figures.py) |
+| `TASK1_TASK2_REPORT.md` | Chinese master report: derivations, assumption checklist, results, corrections |
+| `TASK2_CHAPTER.md` | English thesis chapter for Task 2 (Sections 4.1-4.6 + corrections appendix) |
+| `cvar_calib/` | Tasks 1/2 core: CVaR objectives, certificate, eta2 calibration |
+| `robust_sgld/` | generalised reproduction module: algorithm, backtest, data, plotting |
+| `task1_verify.py` / `task1_results/` | Task 1 checks V1-V7 and result figures |
+| `task2_simulation.py` / `task2_results/` | Task 2's 6 experiments and all result data/figures |
+| `visualize_results.py` | builds 4 result charts from the CSVs |
+| `Robust_SGLD_Reproduction.ipynb` | paper reproduction notebook |
+| `results.pkl` | original paper backtest results (used to reproduce figures) |
+| `test_equivalence.py` / `test_csv_path.py` | bit-for-bit equivalence and CSV-path end-to-end tests |

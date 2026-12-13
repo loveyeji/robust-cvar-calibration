@@ -135,7 +135,7 @@ arrow(5, 7.3, 7.4, 6.4)
 arrow(2.6, 4.8, 2.6, 3.9)
 arrow(7.4, 4.8, 7.4, 3.9)
 arrow(4.7, 3.1, 5.3, 3.1)
-ax.text(5, 9.25, "η₂ 校准流程（证书驱动的有限网格搜索）", ha="center", fontsize=13)
+ax.text(5, 9.25, "eta2 校准流程（证书驱动的有限网格搜索）", ha="center", fontsize=13)
 ax.text(5, 0.9, "同一次抽样事件保证所有候选的证书同时有效 → 选最小不会破坏统计保证",
         ha="center", fontsize=10, color="darkgreen")
 fig.savefig(FIG / "05_calibration_flow.png", dpi=130, bbox_inches="tight")
