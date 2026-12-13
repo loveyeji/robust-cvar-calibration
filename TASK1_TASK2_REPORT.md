@@ -80,7 +80,7 @@ $$J_{\eta_2}(v,\tau,s)=\Phi_{\eta_2}(U_\varepsilon;\hat P_n)+\frac{\eta_1}{2}(|v
 3. 解出 $t_n(\gamma)=\min\{1,\sqrt{((K+1)\log2+\log(1/\gamma))/(2n)}\}$；
 4. **传输 ≤ 最大单步成本 × TV**（只移动不匹配的质量）：$d_c(\hat P_n,P)\le C_0\,\mathrm{TV}(\hat P_n,P)$。
 
-$$\boxed{\ r_n(\gamma)=C_0\min\Big\{1,\sqrt{\tfrac{(K+1)\log2+\log(1/\gamma)}{2n}}\Big\},\quad \Pr[d_c(\hat P_n,P)\le r_n(\gamma)]\ge1-\gamma\ }$$
+$$r_n(\gamma)=C_0\min\Big\{1,\sqrt{\tfrac{(K+1)\log2+\log(1/\gamma)}{2n}}\Big\},\quad \Pr[d_c(\hat P_n,P)\le r_n(\gamma)]\ge1-\gamma$$
 
 实现：`stats.concentration_bound`。**已知局限**：并集界对 $K$ 指数级保守，报告中如实呈现（计划 4.3 要求）。
 

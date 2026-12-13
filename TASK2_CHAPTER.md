@@ -15,7 +15,7 @@ the true population distribution is known to the experimenter but **not** used b
 calibration algorithm.
 
 Throughout this chapter we use exactly the setup validated in Task 1: a long-only
-three-asset portfolio, $w=\operatorname{softmax}(v)$, loss $L(w,R)=-w^\top R$,
+three-asset portfolio, $w=\mathrm{softmax}(v)$, loss $L(w,R)=-w^\top R$,
 $\alpha=0.9$, $\varepsilon=0.01$, transport cost $c(x,y)=\lVert x-y\rVert_2^2$ ($p=2$),
 and fixed decision-regularisation $\eta_1=0.01$.
 
@@ -46,15 +46,15 @@ independent Bernoulli indicators with mean $P(A)$. Hoeffding's inequality gives
 \mathbb P\big(|\widehat P_n(A)-P(A)|>t\big)\le 2e^{-2nt^2}.
 \]
 There are $2^K$ subsets of $\Xi_0$. Applying the union bound, and using
-$\operatorname{TV}(\widehat P_n,P)=\sup_{A\subseteq\Xi_0}|\widehat P_n(A)-P(A)|$,
+$\mathrm{TV}(\widehat P_n,P)=\sup_{A\subseteq\Xi_0}|\widehat P_n(A)-P(A)|$,
 \[
-\mathbb P\big(\operatorname{TV}(\widehat P_n,P)>t\big)\le 2^{K+1}e^{-2nt^2}.
+\mathbb P\big(\mathrm{TV}(\widehat P_n,P)>t\big)\le 2^{K+1}e^{-2nt^2}.
 \]
 Setting the right-hand side equal to $\gamma$ and solving for $t$ gives
 \[
 t_n(\gamma)=\min\Big\{1,\ \sqrt{\frac{(K+1)\log 2+\log(1/\gamma)}{2n}}\Big\},
 \qquad
-\mathbb P\big(\operatorname{TV}(\widehat P_n,P)\le t_n(\gamma)\big)\ge 1-\gamma .
+\mathbb P\big(\mathrm{TV}(\widehat P_n,P)\le t_n(\gamma)\big)\ge 1-\gamma .
 \]
 
 ### 4.1.3 From total variation to transport distance
@@ -63,20 +63,20 @@ Let $C_0=\max_{x,y\in\Xi_0}c(x,y)$ be the maximum pairwise transport cost. Const
 coupling that leaves matched probability mass in place and moves only the mismatched
 mass: if $\delta_k=P(\{x_k\})-\widehat P_n(\{x_k\})$, move the positive excesses to the
 deficits. The total mass moved is
-$\sum_k\delta_k^+=\tfrac12\sum_k|\delta_k|=\operatorname{TV}(\widehat P_n,P)$, and each
+$\sum_k\delta_k^+=\tfrac12\sum_k|\delta_k|=\mathrm{TV}(\widehat P_n,P)$, and each
 unit of mass costs at most $C_0$. Hence
 \[
-d_c(\widehat P_n,P)\le C_0\operatorname{TV}(\widehat P_n,P).
+d_c(\widehat P_n,P)\le C_0\mathrm{TV}(\widehat P_n,P).
 \]
 Combining the two inequalities yields the finite-sample transport bound
 \begin{equation}
 r_n(\gamma)=C_0\min\Big\{1,\sqrt{\frac{(K+1)\log 2+\log(1/\gamma)}{2n}}\Big\},
-\tag{5}
+
 \end{equation}
 with guarantee
 \begin{equation}
 \mathbb P\big(d_c(\widehat P_n,P)\le r_n(\gamma)\big)\ge 1-\gamma .
-\tag{6}
+
 \end{equation}
 The bound decreases in $n$, increases in $K$ and in the confidence level $1-\gamma$,
 and scales with the scenario diameter through $C_0$.
@@ -113,7 +113,7 @@ On the event in (6), $d_c(\widehat P_n,P)\le r_n(\gamma)$; substituting and rear
 gives the general population-risk certificate
 \begin{equation}
 \mathbb E_P[h(X)]\le \Phi_{\eta_2}(h;\widehat P_n)+\frac{r_n(\gamma)^2}{2\eta_2},
-\tag{7}
+
 \end{equation}
 valid with probability at least $1-\gamma$. (No additional condition on $h$ beyond
 finiteness of the supremum is needed: the argument uses only that $P$ is feasible.)
@@ -154,19 +154,17 @@ U_\varepsilon(w,\tau;r)=\tau+\frac{f_\varepsilon(-w^\top r-\tau)}{1-\alpha}
 Taking expectations and then the infimum over $\tau$ on the right-hand side yields, by
 the Rockafellar–Uryasev representation,
 \[
-\operatorname{CVaR}_{\alpha,P}\!\big(L(w,R)\big)
+\mathrm{CVaR}_{\alpha,P}\!\big(L(w,R)\big)
 \le \mathbb E_P\big[U_\varepsilon(w,\tau;R)\big]
 \qquad\text{for every }\tau\in\mathbb R .
 \]
 Applying certificate (7) to the fixed loss $h=U_\varepsilon(w,\tau;\cdot)$ gives the main
 statistical result of this project:
 \begin{equation}
-\boxed{\;
-\operatorname{CVaR}_{\alpha,P}\!\big(L(w,R)\big)
-\le \Phi_{\eta_2}\!\big(U_\varepsilon(w,\tau;\cdot);\widehat P_n\big)
+\mathrm{CVaR}_{\alpha,P}\big(L(w,R)\big)
+\le \Phi_{\eta_2}\big(U_\varepsilon(w,\tau;\cdot);\widehat P_n\big)
 +\frac{r_n(\gamma)^2}{2\eta_2}
-\;}
-\tag{8}
+
 \end{equation}
 with probability at least $1-\gamma$.
 
@@ -201,7 +199,7 @@ minimising a certificate" procedure statistically sound.
 3. **Select the tightest certificate**:
    \begin{equation}
    \hat j\in\arg\min_{1\le j\le M}B_j,\qquad \widehat\eta_2=\eta_2^{(\hat j)}.
-   \tag{9}
+   
    \end{equation}
    Output: $\widehat\eta_2$, the corresponding portfolio $(\widehat w_{\hat j},
    \widehat\tau_{\hat j})$, and its certificate $B_{\hat j}$.
@@ -245,8 +243,8 @@ Training sets are i.i.d. draws from $P$; each setting is repeated with independe
 training samples. The exact population CVaR is computed with an atom-aware formula
 (sorting losses and splitting the probability atom at the $\alpha$-quantile).
 
-**Metrics**: coverage (fraction of runs with $B_{\hat j}\ge\operatorname{CVaR}_{\alpha,P}$),
-average certificate, average conservatism $B_{\hat j}-\operatorname{CVaR}_{\alpha,P}$,
+**Metrics**: coverage (fraction of runs with $B_{\hat j}\ge\mathrm{CVaR}_{\alpha,P}$),
+average certificate, average conservatism $B_{\hat j}-\mathrm{CVaR}_{\alpha,P}$,
 and modal $\widehat\eta_2$. **Comparators**: fixed $\eta_2\in\{0.01,0.1,1.0\}$.
 Baseline uses $n=100$, $\gamma=0.05$, 200 repetitions; sensitivity settings use 100
 repetitions each.
