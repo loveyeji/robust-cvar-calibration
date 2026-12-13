@@ -342,6 +342,8 @@ res.fun = Φ + 正则项，约高估 0.00072；而且优化器并不保证每次
 |---|---|
 | `docs/figures/` | 6 张概念示意图（make_concept_figures.py 生成） |
 | `docs/formulas/` | 全部公式图片（make_formula_images.py 生成） |
+| `Robust_CVaR_说明文档.txt` / `.pdf` | 本 README 的纯文本与 PDF 导出（export_readme.py 生成） |
+| `export_readme.py` | 导出脚本：Markdown → TXT / PDF |
 | `TASK1_TASK2_REPORT.md` | 中文总报告：推导、假设清单、结果与勘误 |
 | `TASK2_CHAPTER.md` | 英文 Task 2 论文章节（4.1–4.6 及勘误附录） |
 | `cvar_calib/` | Task 1/2 核心：CVaR 目标、证书、η2 校准 |
@@ -658,6 +660,8 @@ res.fun = Phi + regularisation, about 0.00072 higher; and the optimiser does not
 |---|---|
 | `docs/figures/` | 6 concept figures (make_concept_figures.py) |
 | `docs/formulas/` | all formula images (make_formula_images.py) |
+| `Robust_CVaR_说明文档.txt` / `.pdf` | TXT and PDF exports of this README (export_readme.py) |
+| `export_readme.py` | export script: Markdown to TXT / PDF |
 | `TASK1_TASK2_REPORT.md` | Chinese master report: derivations, assumptions, results, corrections |
 | `TASK2_CHAPTER.md` | English Task 2 thesis chapter (Sections 4.1-4.6 plus corrections) |
 | `cvar_calib/` | Tasks 1/2 core: CVaR objectives, certificate, eta2 calibration |
