@@ -64,23 +64,29 @@ plt.close(fig)
 
 # -------------------------------------------------- 03 transport ambiguity
 scen = np.array([[-0.03, -0.02], [0.00, 0.01], [0.02, 0.03], [0.01, -0.01], [-0.04, 0.00]])
-p_true = np.array([0.1, 0.3, 0.3, 0.2, 0.1])
-p_emp = np.array([0.0, 0.35, 0.35, 0.25, 0.05])
-fig, ax = plt.subplots(figsize=(8, 5.6))
+p_true = np.array([0.10, 0.30, 0.30, 0.20, 0.10])
+p_emp = np.array([0.00, 0.35, 0.35, 0.25, 0.05])
+fig, ax = plt.subplots(figsize=(8.6, 5.8))
 for i, (xy, pr, pe) in enumerate(zip(scen, p_true, p_emp)):
-    ax.scatter(*xy, s=500 * pr, color="steelblue", alpha=0.55, zorder=3,
-               label="真实分布 P" if i == 0 else None)
-    ax.scatter(*xy, s=500 * pe, color="darkorange", alpha=0.75, marker="s", zorder=4,
-               label="经验分布 P̂_n" if i == 0 else None)
-    ax.annotate(f"场景{i+1}", xy, xytext=(6, 6), textcoords="offset points", fontsize=8)
-ax.annotate("压力场景被低估：\n从高估的场景搬运概率质量过去", xy=scen[0], xytext=(-1.4, 0.3),
-            fontsize=9, color="crimson",
-            arrowprops=dict(arrowstyle="->", color="crimson", lw=1.6))
+    ax.scatter(*xy, s=900 * pr, color="steelblue", alpha=0.50, zorder=3,
+               edgecolor="white", label="真实分布 P（圆）" if i == 0 else None)
+    ax.scatter(*xy, s=900 * pe, color="darkorange", alpha=0.70, marker="s", zorder=4,
+               edgecolor="white", label="经验分布 Phat（方）" if i == 0 else None)
+    ax.annotate(f"场景{i+1}", xy, xytext=(9, 8), textcoords="offset points", fontsize=9)
+# 从被高估的场景 2、3 搬运质量到被低估的压力场景 1
+for src in (1, 2):
+    ax.annotate("", xy=scen[0], xytext=scen[src],
+                arrowprops=dict(arrowstyle="-|>", color="crimson", lw=1.6, alpha=0.8,
+                                connectionstyle="arc3,rad=0.18"))
+ax.annotate("压力场景在样本里被低估：\n把多出来的概率质量搬过去",
+            xy=scen[0], xytext=(-0.052, 0.030), fontsize=9.5, color="crimson",
+            arrowprops=dict(arrowstyle="->", color="crimson", lw=1.2))
+ax.set_xlim(-0.058, 0.038); ax.set_ylim(-0.036, 0.048)
 ax.set_xlabel("资产 1 收益率"); ax.set_ylabel("资产 2 收益率")
-ax.set_title(r"最优传输的直觉：把多出来的概率质量搬到少的场景，每单位最多花 $C_0$" , fontsize=11)
-ax.legend(fontsize=9)
-ax.text(0.02, 0.04, r"$d_c(\hat P_n,P)\leq C_0\cdot \mathrm{TV}(\hat P_n,P)\leq r_n(\gamma)$",
-        transform=ax.transAxes, fontsize=11,
+ax.set_title("最优传输的直觉：每搬运 1 单位概率质量，最多花 C0", fontsize=12)
+ax.legend(fontsize=9, loc="lower left")
+ax.text(0.02, 0.955, "d_c(Phat, P) <= C0 * TV(Phat, P) <= r_n(gamma)",
+        transform=ax.transAxes, fontsize=10,
         bbox=dict(boxstyle="round,pad=0.4", fc="whitesmoke", ec="gray"))
 fig.tight_layout()
 fig.savefig(FIG / "03_transport_concept.png", dpi=130, bbox_inches="tight")
@@ -97,7 +103,7 @@ ax.semilogx(etas, phi, lw=2.2, label=r"鲁棒得分 $\Phi_{\eta_2}$（随 $\eta_
 ax.semilogx(etas, corr, "s--", ms=4, label=r"统计修正 $r_n^2/(2\eta_2)$（随 $\eta_2$ 下降）")
 ax.semilogx(etas, B, "g-", lw=2.6, label=r"证书 $B(\eta_2)=\Phi+r_n^2/(2\eta_2)$")
 ax.axvline(etas[j], color="crimson", ls=":", lw=1.8)
-ax.annotate(f"最优点 η₂≈{etas[j]:.4f}", (etas[j], B[j]), xytext=(8, -35),
+ax.annotate(f"示意最优点 ≈ {etas[j]:.4f}", (etas[j], B[j]), xytext=(10, -40),
             textcoords="offset points", fontsize=10, color="crimson",
             arrowprops=dict(arrowstyle="->", color="crimson"))
 ax.set_xlabel(r"$\eta_2$（对数轴）"); ax.set_ylabel("数值")
@@ -139,19 +145,29 @@ plt.close(fig)
 import pandas as pd
 root = Path(__file__).resolve().parent
 rep = pd.read_csv(root / "task2_results" / "baseline_per_rep.csv")
-fig, ax = plt.subplots(figsize=(9.5, 4.8))
-ax.hist(rep["true_cvar"], bins=28, color="darkorange", alpha=0.7, density=True,
-        label="真实总体 CVaR（要控制的风险）")
-ax.hist(rep["certificate"], bins=28, color="steelblue", alpha=0.55, density=True,
-        label="计算出的证书（保证的上界）")
-ax.axvline(rep["true_cvar"].mean(), color="darkorange", ls="--", lw=2)
-ax.axvline(rep["certificate"].mean(), color="steelblue", ls="--", lw=2)
-gap1, gap2 = rep["true_cvar"].mean(), rep["certificate"].mean()
-ax.axvspan(gap1, gap2, color="gray", alpha=0.16)
-ax.annotate("平均保守度\n≈ 0.0077", xy=((gap1 + gap2) / 2, 5), ha="center", fontsize=10)
-ax.set_xlabel("CVaR 数值"); ax.set_ylabel("出现频率")
-ax.set_title("200 次重复实验：蓝色的证书始终在橙色真实风险右边（覆盖率 100%）", fontsize=12)
+gap = rep["certificate"] - rep["true_cvar"]
+fig, axes = plt.subplots(1, 2, figsize=(13, 4.6))
+
+ax = axes[0]
+idx = np.arange(len(gap))
+ax.scatter(idx, gap, s=14, color="steelblue", alpha=0.75)
+ax.axhline(0, color="crimson", lw=1.8)
+ax.axhline(gap.mean(), color="gray", ls="--", lw=1.4,
+           label=f"平均保守度 = {gap.mean():.4f}")
+ax.set_ylim(-0.0005, gap.max() * 1.15)
+ax.set_xlabel("实验编号（共 200 次独立重复）"); ax.set_ylabel("证书 − 真实 CVaR")
+ax.set_title("每次实验的'上界余量'：全部大于 0 → 覆盖率 100%", fontsize=11)
 ax.legend(fontsize=9)
+
+ax = axes[1]
+ax.hist(gap, bins=24, color="seagreen", alpha=0.85, edgecolor="white")
+ax.axvline(0, color="crimson", lw=2, label="0（证书=真实风险）")
+ax.axvline(gap.mean(), color="k", ls="--", lw=1.5, label=f"均值 {gap.mean():.4f}")
+ax.set_xlabel("证书 − 真实 CVaR（保守度）"); ax.set_ylabel("次数")
+ax.set_title("200 次实验的保守度分布（全部为正）", fontsize=11)
+ax.legend(fontsize=9)
+
+fig.suptitle("证书有效性验证：真实 CVaR 每次都被证书包住，平均只多 0.77 个百分点", fontsize=12.5)
 fig.tight_layout()
 fig.savefig(FIG / "06_certificate_coverage.png", dpi=130, bbox_inches="tight")
 plt.close(fig)
