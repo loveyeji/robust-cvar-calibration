@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""把 README 用到的显示公式全部渲染为 PNG（matplotlib mathtext，本地渲染）。
-这样 README 不依赖 GitHub 的 MathJax，任何平台都能正确显示公式。"""
+"""把 README 与 TASK2_CHAPTER.md 用到的显示公式全部渲染为 PNG（matplotlib mathtext，本地渲染）。
+这样文档不依赖 GitHub 的 MathJax，任何平台都能正确显示公式。"""
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
@@ -28,6 +28,25 @@ FORMULAS = {
     "eq15_selection": r"\widehat{\eta}_2 = \eta_2^{(\hat{j})},\qquad \hat{j} \in \arg\min_{1 \leq j \leq M}\ B_j",
 }
 
+# Extra formulas used only by TASK2_CHAPTER.md (notation P-hat with subscript n)
+FORMULAS_CHAPTER = {
+    "ch01_support": r"\Xi_0 = \left\{ x_1, \dots, x_K \right\}, \qquad K < \infty",
+    "ch02_transport": r"d_c(\mu, \nu) = \inf_{\pi \in \Pi(\mu, \nu)} \int_{\Xi_0 \times \Xi_0} c(x, y)\, \pi(dx, dy)",
+    "ch03_hoeffding": r"\mathrm{P}\left( |\widehat{P}_n(A) - P(A)| > t \right) \leq 2 e^{-2 n t^2}",
+    "ch04_tv": r"\mathrm{P}\left( \mathrm{TV}(\widehat{P}_n, P) > t \right) \leq 2^{K+1} e^{-2 n t^2}",
+    "ch05_tn": r"t_n(\gamma) = \min\left\{ 1,\ \sqrt{\frac{(K+1)\log 2 + \log(1/\gamma)}{2n}} \right\}, \qquad \mathrm{P}\left( \mathrm{TV}(\widehat{P}_n, P) \leq t_n(\gamma) \right) \geq 1 - \gamma",
+    "ch06_dc_tv": r"d_c(\widehat{P}_n, P) \leq C_0\, \mathrm{TV}(\widehat{P}_n, P)",
+    "ch07_rn": r"r_n(\gamma) = C_0 \min\left\{ 1,\ \sqrt{\frac{(K+1)\log 2 + \log(1/\gamma)}{2n}} \right\}",
+    "ch08_event": r"\mathrm{P}\left( d_c(\widehat{P}_n, P) \leq r_n(\gamma) \right) \geq 1 - \gamma",
+    "ch09_robust_primal": r"\Phi_{\eta_2}(h; \widehat{P}_n) = \sup_{\mu \in \mathcal{P}(\Xi)} \left\{ \mathrm{E}_\mu[h] - \frac{d_c(\widehat{P}_n, \mu)^2}{2\eta_2} \right\}",
+    "ch10_lower": r"\Phi_{\eta_2}(h; \widehat{P}_n) \geq \mathrm{E}_P[h] - \frac{d_c(\widehat{P}_n, P)^2}{2\eta_2}",
+    "ch11_certificate": r"\mathrm{E}_P[h(X)] \leq \Phi_{\eta_2}(h; \widehat{P}_n) + \frac{r_n(\gamma)^2}{2\eta_2}",
+    "ch12_u_ineq": r"U_{\varepsilon}(w, \tau; r) = \tau + \frac{f_{\varepsilon}(-w^{\top} r - \tau)}{1-\alpha} \;\geq\; \tau + \frac{(-w^{\top} r - \tau)_+}{1-\alpha}",
+    "ch13_cvar_upper": r"\mathrm{CVaR}_{\alpha, P}\left( L(w, R) \right) \leq \mathrm{E}_P\left[ U_{\varepsilon}(w, \tau; R) \right] \qquad \forall\, \tau \in \mathbb{R}",
+    "ch14_cvar_cert": r"\mathrm{CVaR}_{\alpha, P}\left( L(w, R) \right) \leq \Phi_{\eta_2}\left( U_{\varepsilon}(w, \tau; \cdot); \widehat{P}_n \right) + \frac{r_n(\gamma)^2}{2\eta_2}",
+    "ch15_selection": r"\hat{j} \in \arg\min_{1 \leq j \leq M} B^{(j)}, \qquad \widehat{\eta}_2 = \eta_2^{(\hat{j})}",
+}
+
 
 def render(name, tex, fontsize=22):
     fig = plt.figure(figsize=(0.1, 0.1))
@@ -37,7 +56,7 @@ def render(name, tex, fontsize=22):
     plt.close(fig)
 
 
-for key, tex in FORMULAS.items():
+for key, tex in {**FORMULAS, **FORMULAS_CHAPTER}.items():
     try:
         render(key, tex)
         print("OK ", key)
