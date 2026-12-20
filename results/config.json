@@ -1,0 +1,9 @@
+{
+  "reps": 100,
+  "B": 50,
+  "seed": 20261221,
+  "alpha": 0.95,
+  "delta": 5.0,
+  "out": "results",
+  "multi": true
+}

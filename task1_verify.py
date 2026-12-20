@@ -82,7 +82,7 @@ res_tau = minimize_scalar(lambda t: empirical_cvar_value(w_test, t, returns, ALP
 log(f"  min_tau F_hat (Rockafellar-Uryasev) = {res_tau.fun:.10f}")
 v1_ok = abs(res_tau.fun - direct) < 1e-6 and abs(obj_val - direct) < 5e-3
 log(f"  V1 {'PASS' if v1_ok else 'FAIL'}: RU minimisation over tau reproduces "
-    f"the tail average; tau* = {res_tau.x:.6f} is the {(1-ALPHA):.0%} empirical quantile")
+    f"the tail average; tau* = {res_tau.x:.6f} minimises RU at loss level {ALPHA:.0%}")
 
 # ---------------------------------------------------------------------------
 # V2  smooth hinge shape + error bound
